@@ -3,7 +3,9 @@ import 'package:sqflite/sqflite.dart';
 
 class HomepageController with ChangeNotifier {
   static late Database database;
+
   List<Map<String, dynamic>> listofnotes = [];
+
   static Future initdb() async {
     database = await openDatabase(
       'notepad.db',
@@ -23,17 +25,27 @@ class HomepageController with ChangeNotifier {
       note,
     ]);
 
-    getdata();
+    await getdata();
     notifyListeners();
   }
 
   Future getdata() async {
     listofnotes = await database.rawQuery('SELECT * FROM Notepad');
     print(listofnotes);
+    notifyListeners();
   }
 
-  updateData() {}
+  Future updateData(String title, String note, num id) async {
+    await database.rawUpdate(
+      'UPDATE Notepad SET title = ?, note = ? WHERE id = ?',
+      [title, note, id],
+    );
+    await getdata();
+    notifyListeners();
+  }
+
   Future deleteData(int id) async {
+    print("Deleting id: $id");
     await database.rawDelete('DELETE FROM Notepad WHERE id = ?', [id]);
     await getdata();
     notifyListeners();

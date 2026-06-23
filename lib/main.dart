@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HomepageController.initdb();
+
   runApp(
     MultiProvider(
       providers: [
@@ -21,6 +22,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: Homepage());
+    return MaterialApp(debugShowCheckedModeBanner: false, home: Homepage());
   }
 }

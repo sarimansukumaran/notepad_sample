@@ -2,45 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:notepad_sample/controller/homepage_controller.dart';
 import 'package:provider/provider.dart';
 
-class NotepadPage extends StatefulWidget {
-  const NotepadPage({super.key});
+class NotepadPage extends StatelessWidget {
+  NotepadPage({
+    required this.isEditing,
+    this.currenttitle,
+    this.currentnote,
+    this.index,
+    super.key,
+  });
 
-  @override
-  State<NotepadPage> createState() => _NotepadPageState();
-}
+  final bool isEditing;
+  String? currenttitle;
+  String? currentnote;
+  num? index;
 
-class _NotepadPageState extends State<NotepadPage> {
   final TextEditingController titleController = TextEditingController();
+
   final TextEditingController noteController = TextEditingController();
 
   @override
-  void dispose() {
-    titleController.dispose();
-    noteController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    if (isEditing) {
+      titleController.text = currenttitle ?? "";
+      noteController.text = currentnote ?? "";
+    }
     return Scaffold(
-      appBar: AppBar(title: const Text('Notepad')),
+      appBar: AppBar(title: Text('Notepad')),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(16.0),
         child: Column(
           children: [
             TextField(
               controller: titleController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Title',
                 border: OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.next,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Expanded(
               child: TextField(
                 controller: noteController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Note',
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(),
@@ -51,7 +55,7 @@ class _NotepadPageState extends State<NotepadPage> {
                 textAlignVertical: TextAlignVertical.top,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -59,20 +63,34 @@ class _NotepadPageState extends State<NotepadPage> {
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: const Text('Cancel'),
+                    child: Text('Cancel'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () async {
-                      await context.read<HomepageController>().addData(
-                        titleController.text,
-                        noteController.text,
-                      );
+                      if (isEditing) {
+                        await context.read<HomepageController>().updateData(
+                          titleController.text,
+                          noteController.text,
+                          index!,
+                        );
+                      } else {
+                        if (titleController.text.isEmpty &&
+                            noteController.text.isEmpty) {
+                          Navigator.pop(context);
+                          return;
+                        }
+                        await context.read<HomepageController>().addData(
+                          titleController.text,
+                          noteController.text,
+                        );
+                      }
+
                       Navigator.pop(context);
                     },
-                    child: const Text('Save'),
+                    child: Text('Save'),
                   ),
                 ),
               ],

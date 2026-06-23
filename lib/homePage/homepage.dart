@@ -14,7 +14,8 @@ class _HomepageState extends State<Homepage> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
-      await context.watch<HomepageController>().getdata();
+      await context.read<HomepageController>().getdata();
+      ;
     });
     super.initState();
   }
@@ -28,23 +29,77 @@ class _HomepageState extends State<Homepage> {
         shrinkWrap: true,
         itemCount: context.watch<HomepageController>().listofnotes.length,
         itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(
-              context.read<HomepageController>().listofnotes[index]['title'] ??
-                  "",
-            ),
-            subtitle: Text(
-              context.read<HomepageController>().listofnotes[index]['note'] ??
-                  "",
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete),
-              onPressed: () {
-                context.read<HomepageController>().deleteData(
-                  context.read<HomepageController>().listofnotes[index]['id'],
-                );
-              },
+          return InkWell(
+            onLongPress: () async {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text("Delete Note"),
+                  content: Text("Are you sure you want to delete this note?"),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text("Cancel"),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        await context.read<HomepageController>().deleteData(
+                          context
+                              .read<HomepageController>()
+                              .listofnotes[index]['id'],
+                        );
+                        Navigator.pop(context);
+                      },
+                      child: Text("Delete"),
+                    ),
+                  ],
+                ),
+              );
+            },
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => NotepadPage(
+                    isEditing: true,
+                    currenttitle: context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['title'],
+                    currentnote: context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['note'],
+                    index: context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['id'],
+                  ),
+                ),
+              );
+              context.watch<HomepageController>().updateData(
+                context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['title'] ??
+                    "",
+                context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['note'] ??
+                    "",
+                context.watch<HomepageController>().listofnotes[index]['id'],
+              );
+            },
+            child: ListTile(
+              title: Text(
+                context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['title'] ??
+                    "",
+              ),
+              subtitle: Text(
+                context
+                        .watch<HomepageController>()
+                        .listofnotes[index]['note'] ??
+                    "",
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
             ),
           );
         },
@@ -54,7 +109,9 @@ class _HomepageState extends State<Homepage> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const NotepadPage()),
+            MaterialPageRoute(
+              builder: (context) => NotepadPage(isEditing: false),
+            ),
           );
         },
         child: const Icon(Icons.add),
